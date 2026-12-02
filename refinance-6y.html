@@ -26,13 +26,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="css/styles.css?v=18">
+<link rel="stylesheet" href="css/styles.css?v=23">
 <script src="https://unpkg.com/lucide@0.454.0/dist/umd/lucide.min.js" integrity="sha384-m/CoPp6wBQz6MoZXP+VveuxfvSx0NGXiQyyakzXVOVHgG1fP5bM/UiO4pSNPV6PT" crossorigin="anonymous" defer></script>
 <script src="js/core.js?v=6" defer></script>
-<script src="js/calc.js?v=5" defer></script>
+<script src="js/calc.js?v=10" defer></script>
 <script src="js/info.js?v=4" defer></script>
-<script src="js/refi-common.js?v=1" defer></script>
-<script src="js/refinance6.js?v=2" defer></script>
+<script src="js/refi-common.js?v=2" defer></script>
+<script src="js/refinance6.js?v=3" defer></script>
 </head>
 <body>
 <header id="site-header"></header>
@@ -47,7 +47,7 @@
     </div>
 
     <nav class="page-tabs" aria-label="เลือกประเภทข้อเสนอ">
-      <a href="refinance.html" data-page-tab="refinance.html">ข้อเสนอ 3 ปี</a>
+      <a href="refinance.html" data-page-tab="refinance.html">Refinance vs Retention</a>
       <a href="refinance-6y.html" aria-current="page">ข้อเสนอ 6 ปี / หลายธนาคาร</a>
     </nav>
 
@@ -78,11 +78,11 @@
           </div>
 
           <details class="more">
-            <summary class="more__summary"><span>รายละเอียดเพิ่มเติม</span><small>ต้นทุนแฝง <b id="refiCostTotal">—</b> · ธนาคารออกให้ · MRTA</small></summary>
+            <summary class="more__summary"><span>รายละเอียดเพิ่มเติม</span><small>ค่าธรรมเนียมอื่นๆ (ต้นทุนแฝง) <b id="refiCostTotal">—</b> · ฟรี / ไม่ฟรี · MRTA</small></summary>
             <div class="more__body">
               <label class="field"><span class="field__label">สัญญาคงเหลือ (ใช้ประมาณเบี้ย MRTA)</span><span class="field__box"><input inputmode="numeric" data-k="remain"><span class="field__suffix">ปี</span></span></label>
-              <div class="sub-label">ต้นทุนแฝงในการย้ายธนาคาร<button type="button" class="info-btn" data-info="contract" aria-label="ข้อควรรู้ก่อนเซ็นสัญญา Refinance" title="ข้อควรรู้ก่อนเซ็นสัญญา Refinance"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button></div>
-              <div id="costRows" style="display:flex;flex-direction:column;gap:16px"></div>
+              <div class="sub-label">ค่าธรรมเนียมอื่นๆ (ต้นทุนแฝง)<button type="button" class="info-btn" data-info="contract" aria-label="ข้อควรรู้ก่อนเซ็นสัญญา Refinance" title="ข้อควรรู้ก่อนเซ็นสัญญา Refinance"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button></div>
+              <div id="costRows" class="fee-list"></div>
             </div>
           </details>
         </form>
@@ -116,7 +116,7 @@
         </div>
         <a class="next-card" data-page-tab="refinance.html" href="refinance.html">
           <span class="icon-tile"><i data-lucide="file-text" width="24" height="24"></i></span>
-          <span class="next-card__text"><b>ต้องการเอกสารต่อรอง (PDF)?</b><span>สร้าง Retention Negotiation Kit จากหน้าข้อเสนอ 3 ปี</span></span>
+          <span class="next-card__text"><b>ต้องการเอกสารต่อรอง (PDF)?</b><span>เทียบเงื่อนไขข้อเสนอ (MRTA ค่าธรรมเนียม กู้เพิ่ม) และสร้าง Retention Negotiation Kit ที่หน้า Refinance vs Retention</span></span>
           <i data-lucide="arrow-right" width="20" height="20"></i>
         </a>
       </div>

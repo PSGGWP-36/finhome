@@ -541,3 +541,86 @@ a.choice:hover,a.tool:hover{text-decoration:none}
 .support-card__recipient svg{flex:none;margin-top:3px;color:var(--status-success)}
 @media (max-width:720px){.support-card{grid-template-columns:1fr;padding:20px}.support-card__qr{max-width:300px;width:100%;margin:0 auto}}
 @media print{.support-note{display:none}}
+
+/* ---------- Offer conditions (refinance-compare.html) ---------- */
+.hero-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.offers__table.cmp-top{min-width:520px}
+.cmp-top th[scope=row]{white-space:normal;font-weight:500;min-width:220px}
+.check-row{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);cursor:pointer;font-size:14.5px}
+.check-row input{margin-top:3px;width:18px;height:18px;accent-color:var(--navy-700);flex:none}
+.check-row small{display:block;font-size:12.5px;color:var(--text-muted)}
+.cmp-offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.cmp-card{border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--surface-card);min-width:0}
+.cmp-card.is-best{border-color:var(--gold-500);box-shadow:0 0 0 1px var(--gold-500)}
+.cmp-card.is-off{background:var(--surface-sunken)}
+.cmp-card__head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-height:22px}
+.cmp-card__rank{font-family:var(--font-display);font-weight:600;font-size:14px;color:var(--gold-700);min-width:22px;white-space:nowrap}
+.cmp-card__name{order:3;flex:1 1 100%;min-width:0;margin-left:-6px;font:inherit;font-family:var(--font-display);font-weight:600;font-size:16px;color:var(--text-strong);border:1px solid transparent;border-radius:8px;padding:4px 6px;background:transparent}
+.cmp-card__name:hover{border-color:var(--border-subtle)}
+.cmp-card__name:focus{outline:0;border-color:var(--border-focus);box-shadow:var(--focus-ring);background:#fff}
+.chip{flex:none;font-size:11.5px;font-weight:600;color:var(--navy-700);background:var(--navy-50);border-radius:999px;padding:2px 8px}
+.cmp-card__sect{border-top:1px dashed var(--border-subtle);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.cmp-card__line{display:flex;align-items:center;gap:4px}
+.cmp-card__line .paidby{margin-top:0;font-size:14px;color:var(--text-strong);font-weight:500}
+.cmp-card__sub{display:flex;flex-direction:column;gap:10px}
+.cmp-card__sum{font-size:13.5px;color:var(--text-muted);border-top:1px solid var(--border-subtle);padding-top:10px}
+.cmp-card__sum b{font-family:var(--font-display);color:var(--text-strong);font-size:16px}
+.tips .pos{color:var(--money-saving);font-weight:600}
+.tips .neg{color:var(--status-danger);font-weight:600}
+.cmp-card__fees{border-top:1px dashed var(--border-subtle);padding-top:12px}
+.cmp-card__fees summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;cursor:pointer;font-family:var(--font-display);font-weight:500;font-size:14px;color:var(--navy-700);list-style:none}
+.cmp-card__fees summary::-webkit-details-marker{display:none}
+.cmp-card__fees summary::after{content:"▾";margin-left:auto;color:var(--text-muted)}
+.cmp-card__fees[open] summary::after{content:"▴"}
+.cmp-card__fees summary small{font-family:var(--font-body);font-weight:400;font-size:12.5px;color:var(--text-muted)}
+.cmp-card__fees[open] .cmp-card__sub{margin-top:12px}
+.offers__table.cmp-rank{min-width:540px}
+.cmp-rank th,.cmp-rank td{padding:8px 6px}
+.cmp-card__head .chip{margin-left:auto}
+.cmp-rank__no{white-space:nowrap;margin-right:6px}
+/* Refinance vs Retention: offers + negotiation */
+.cmp-add{display:flex;align-self:start;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:180px;border:1.5px dashed var(--navy-200);border-radius:var(--radius-lg);background:var(--navy-50);color:var(--navy-700);font-family:var(--font-display);font-weight:600;font-size:16px;cursor:pointer;padding:16px}
+.cmp-add span{font-size:28px;line-height:1}
+.cmp-add small{font-family:var(--font-body);font-weight:400;font-size:12.5px;color:var(--text-muted)}
+.cmp-add:hover{border-color:var(--navy-400);background:var(--navy-100)}
+.cmp-add:focus-visible{outline:0;box-shadow:var(--focus-ring)}
+.cmp-card__del{margin-left:auto;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--text-muted);font-size:20px;line-height:1;cursor:pointer}
+.cmp-card__del:hover{background:var(--surface-muted);color:var(--status-danger)}
+.cmp-card__del:focus-visible{outline:0;box-shadow:var(--focus-ring)}
+.seg--sm button{height:34px;font-size:13.5px;padding:0 8px}
+.cmp-card .grid-3{gap:8px}
+.cmp-card .grid-3 .field__box{padding-left:10px;padding-right:10px}
+.neg-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.neg-pick{flex:0 1 240px;min-width:0}
+.kpi--soft{background:var(--surface-sunken)}
+.kpi--soft .kpi__label{color:var(--text-muted)}
+.kpi--soft .kpi__val{color:var(--navy-800)}
+.kpi--soft .kpi__note{color:var(--text-muted)}
+.lock-warn--light{background:var(--gold-50);border-color:var(--gold-200);color:var(--gold-900)}
+.lock-warn--light svg{color:var(--gold-700)}
+#negCard .report-cta{padding:16px 18px}
+/* hidden costs 1–6 with ฟรี / ไม่ฟรี toggles */
+.fee-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.fee-item{border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--surface-card)}
+.fee-item__head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fee-item__label{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;font-family:var(--font-display);font-weight:500;font-size:14px;color:var(--text-strong);line-height:1.35}
+.fee-item__label b{color:var(--navy-700);font-weight:600}
+.fee-item__none{font-size:12.5px;color:var(--text-muted);padding:4px 10px;border-radius:999px;background:var(--surface-muted)}
+.fee-item__body{display:flex;flex-direction:column;gap:8px}
+.fee-item.is-free{background:var(--status-success-bg);border-color:rgba(22,163,74,.25)}
+.fee-item.is-free .fee-item__body [disabled]{opacity:.45}
+.fee-item.is-free .fee-pair .field__box,.fee-item.is-free > .fee-item__body > .field .field__box{opacity:.55}
+.fee-pair{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}
+.free-tg{display:inline-flex;flex:none;padding:3px;gap:3px;border-radius:999px;background:var(--surface-muted)}
+.free-tg button{border:0;cursor:pointer;height:28px;padding:0 12px;border-radius:999px;background:transparent;font-family:var(--font-display);font-weight:500;font-size:13px;color:var(--text-muted)}
+.free-tg button[data-free="1"][aria-pressed="true"]{background:var(--status-success);color:#fff}
+.free-tg button[data-free="0"][aria-pressed="true"]{background:var(--status-danger-bg);color:var(--status-danger);box-shadow:inset 0 0 0 1px rgba(220,38,38,.35)}
+.free-tg button:focus-visible{outline:0;box-shadow:var(--focus-ring)}
+.fee-item .paidby{margin-top:0}
+/* MRTA refund: มี / ไม่มี */
+.yn-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.yn-row .field__label{margin:0}
+.yn-tg{display:inline-flex;flex:none;padding:3px;gap:3px;border-radius:999px;background:var(--surface-muted)}
+.yn-tg button{border:0;cursor:pointer;height:28px;padding:0 14px;border-radius:999px;background:transparent;font-family:var(--font-display);font-weight:500;font-size:13px;color:var(--text-muted)}
+.yn-tg button[aria-pressed="true"]{background:var(--surface-card);color:var(--navy-700);box-shadow:var(--shadow-sm)}
+.yn-tg button:focus-visible{outline:0;box-shadow:var(--focus-ring)}

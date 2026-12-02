@@ -21,27 +21,62 @@
     <h1 class="rp-title">${title}</h1>`;
 
   /* ================= Retention Negotiation Kit ================= */
+  // Retention vs the one refinance offer the user picked on refinance.html (+ the MRR float as a reference when there is no top-up)
   function retention() {
-    const s = state, r = FH.calcRefi(s);
-    const bank = esc(s.f.bank), newBank = esc(s.f.newBank), bs = esc(shortBank(s.f.bank)), ns = esc(shortBank(s.f.newBank));
-    const h = r.horizon;
-    const best = k => k === r.best ? ' class="is-best"' : '';
-    const cols = [['mrr', `ลอยตัว MRR<small>${bs}</small>`], ['ret', `Retention<small>${bs}</small>`], ['refi', `Refinance<small>${ns}</small>`]];
-    const o = Object.fromEntries(r.opts.map(x => [x.k, x]));
-    const row = (label, fn) => `<tr><th scope="row">${label}</th>${cols.map(([k]) => `<td${best(k)}>${fn(o[k])}</td>`).join('')}</tr>`;
-    const tg = FH.targetText(r), be = FH.breakEvenText(r);
+    const s = state.s, offers = state.offers;
+    const c = FH.calcConditions(s, offers), n = FH.negotiate(s, offers, c, s.pick);
+    if (!n) {
+      return `<div class="rp-empty"><h1 class="rp-title">ข้อมูลยังไม่ครบสำหรับสร้างเอกสาร</h1>
+        <p>ใส่ดอกเบี้ยของ Retention และข้อเสนอ Refinance อย่างน้อย 1 แบบ</p>
+        <div class="rp-empty__links"><a class="btn btn--primary" href="${esc(FH.toolUrl('refinance.html', FH.refiPayload(s, offers)))}">กลับไปแก้ไขข้อมูล</a></div></div>`;
+    }
+    const ret = n.ret, off = n.off, h = c.Y;
+    const bank = esc(s.f.bank), bs = esc(shortBank(s.f.bank));
+    const offWho = off.bank ? esc(off.bank) : esc(off.name), ns = off.bank ? esc(shortBank(off.bank)) : esc(off.name);
+    const rateText = r => r.ret
+      ? pct(r.r3) + ' เฉลี่ย 3 ปี' + (h === 6 ? ' · ปี 4–6 ' + pct(r.r46) : '')
+      : (r.step ? r.years.map(y => pct(y)).join(' / ') + ' (ปี 1–3)' : pct(r.r3) + ' เฉลี่ย 3 ปี') + (h === 6 ? ' · ปี 4–6 ' + pct(r.r46) : '');
+    const showMrr = !c.top && c.mrr > 0;
+    const mrrSim = showMrr ? FH.sim(c.bal, c.pay, () => c.mrr, c.H) : null;
+    const cols = [
+      showMrr ? { k: 'mrr', head: `ลอยตัว MRR<small>${bs}</small>`, rate: pct(c.mrr), interest: mrrSim.interest, cost: 0, refund: 0, total: mrrSim.interest, end: mrrSim.bal } : null,
+      { k: 'ret', head: `Retention<small>${bs}</small>`, rate: rateText(ret), interest: ret.interest, cost: ret.feesPaid + ret.mrta + ret.annual, refund: ret.refund, total: ret.total, end: ret.endBal },
+      { k: 'off', head: `${esc(off.name)}<small>${ns}</small>`, rate: rateText(off), interest: off.interest, cost: off.feesPaid + off.mrta + off.annual, refund: off.refund, total: off.total, end: off.endBal }
+    ].filter(Boolean);
+    const bestK = cols.reduce((a, x) => x.total < a.total ? x : a).k;
+    const cls = k => k === bestK ? ' class="is-best"' : '';
+    const row = (label, fn) => `<tr><th scope="row">${label}</th>${cols.map(x => `<td${cls(x.k)}>${fn(x)}</td>`).join('')}</tr>`;
+    const anyRefund = cols.some(x => x.refund);
+    const tg = FH.targetText(n), be = FH.breakEvenText(n);
+    const retAfterText = s.retAfterMode === 'float' ? 'ลอยตัว ' + pct(c.after) : ret.retSame ? 'ขอ Retention ซ้ำ (อัตราเดิม)' : 'ขอ Retention ซ้ำ ' + pct(ret.r46);
+    const retCosts = ret.feesPaid + ret.mrta;
     const points = [
-      `ปัจจุบันผ่อนกับ${bank} ยอดหนี้คงเหลือ ${baht(r.bal)} ค่างวด ${baht(r.mp)}/เดือน หากไม่ปรับอัตรา ดอกเบี้ยลอยตัวอยู่ที่ ${pct(r.mrr)}`,
-      r.refiWins
-        ? `ได้รับข้อเสนอ Refinance จาก${newBank} อัตราเฉลี่ย ${h} ปี ${pct(r.refiH)} ซึ่งหลังหักค่าใช้จ่ายการย้าย ${baht(r.costs)} แล้ว ยังประหยัดกว่าข้อเสนอ Retention (เฉลี่ย ${h} ปี ${pct(r.retH)}) อยู่ ${baht(r.diff)} ใน ${h} ปี`
-        : `เปรียบเทียบข้อเสนอ Refinance จาก${newBank} (เฉลี่ย ${h} ปี ${pct(r.refiH)}) แล้ว ข้อเสนอ Retention (เฉลี่ย ${h} ปี ${pct(r.retH)}) คุ้มกว่าการย้าย ${baht(-r.diff)} ใน ${h} ปี จึงประสงค์ใช้บริการกับธนาคารต่อ`,
-      r.target === null
-        ? `ขอให้พิจารณาลดอัตราหลังหมดโปรโมชัน (ปัจจุบัน ${pct(r.retAfter)}) ควบคู่กับอัตรา 3 ปีแรก เพื่อให้ใกล้เคียงข้อเสนอจากธนาคารใหม่`
-        : r.ret <= r.target
-          ? `ขอยืนยันอัตรา Retention เฉลี่ย 3 ปี <b>${pct(r.ret)}</b> ตามที่เสนอ (หรือต่ำกว่า) เพื่อใช้บริการกับธนาคารต่อ`
-          : `ขอให้พิจารณาอัตรา Retention เฉลี่ย 3 ปี <b>ไม่เกิน ${pct(r.target)}</b> เพื่อใช้บริการกับธนาคารต่อ`,
+      `ปัจจุบันผ่อนกับ${bank} ยอดหนี้คงเหลือ ${baht(c.bal)} ค่างวด ${baht(c.pay)}/เดือน หากไม่ปรับอัตรา ดอกเบี้ยลอยตัวอยู่ที่ ${pct(c.mrr)}`,
+      n.refiWins
+        ? `ได้รับข้อเสนอ Refinance จาก${offWho} อัตรา ${rateText(off)} ซึ่งหลังหักค่าใช้จ่ายการย้าย ${baht(n.costs)} แล้ว ยังถูกกว่าข้อเสนอ Retention (${rateText(ret)}) อยู่ ${baht(n.diff)} ใน ${h} ปี`
+        : `เปรียบเทียบข้อเสนอ Refinance จาก${offWho} (${rateText(off)}) แล้ว ข้อเสนอ Retention (${rateText(ret)}) คุ้มกว่าการย้าย ${baht(-n.diff)} ใน ${h} ปี จึงประสงค์ใช้บริการกับธนาคารต่อ`,
+      n.target === null
+        ? `ขอให้พิจารณาลดอัตราหลังหมดโปรโมชัน (${pct(n.retAfter)}) ควบคู่กับอัตรา 3 ปีแรก เพื่อให้ใกล้เคียงข้อเสนอจากธนาคารใหม่`
+        : ret.r3 <= n.target
+          ? `ขอยืนยันอัตรา Retention เฉลี่ย 3 ปี <b>${pct(ret.r3)}</b> ตามที่เสนอ (หรือต่ำกว่า) เพื่อใช้บริการกับธนาคารต่อ`
+          : `ขอให้พิจารณาอัตรา Retention เฉลี่ย 3 ปี <b>ไม่เกิน ${pct(n.target)}</b> เพื่อใช้บริการกับธนาคารต่อ`,
       'ขอทราบค่าธรรมเนียมการขอ Retention (ถ้ามี) ตารางอัตราดอกเบี้ยรายปีหลังหมดโปร และระยะเวลาผูกพันของอัตราใหม่'
     ];
+    // hidden costs 1–6 in the fixed order shown on the page, then the old-loan penalty and other adjustments
+    const NUM = { mortgage: 1, appraisal: 2, mrta: 3, fire: 4, stamp: 5, other: 6 };
+    const byK = Object.fromEntries(off.fees.map(x => [x.k, x]));
+    const feeRow = k => {
+      const x = byK[k];
+      if (k === 'mrta' && !x) return [NUM.mrta + '. ค่าเบี้ยประกัน MRTA', 'ไม่ทำ'];
+      const label = NUM[k] + '. ' + esc(x.label) + (k === 'mrta' && off.fin ? ' (รวมในยอดกู้)' : '');
+      return [label, x.waived ? '<span class="pos">ฟรี</span> (' + baht(x.value) + ')' : baht(x.value)];
+    };
+    const costRows = Object.keys(NUM).map(feeRow)
+      .concat(byK.penalty ? [[esc(byK.penalty.label), baht(byK.penalty.value)]] : [])
+      .concat(off.annual ? [['ค่าเงื่อนไขรายปี × ' + h + ' ปี', baht(off.annual)]] : [])
+      .concat(off.refundOld ? [['เงินคืน MRTA เดิม', '−' + baht(off.refundOld)]] : [])
+      .concat(retCosts ? [['หัก ค่าใช้จ่ายของ Retention (กู้เพิ่ม)', '−' + baht(retCosts)]] : [])
+      .concat([['รวมค่าใช้จ่ายการย้าย', baht(n.costs), 'strong'], ['จุดคุ้มทุนเทียบ Retention', esc(be.title), 'strong']]);
     return `
       ${head('ข้อมูลประกอบการขอปรับลดอัตราดอกเบี้ยสินเชื่อบ้าน')}
       <div class="rp-sub"><span>ถึง: <b>${bank}</b></span><span>ผู้กู้: ${nameLine()}</span></div>
@@ -50,31 +85,33 @@
         <section class="rp-box">
           <h2>สินเชื่อปัจจุบัน</h2>
           ${dl([
-            ['ยอดหนี้คงเหลือ', baht(r.bal)],
-            ['ค่างวดต่อเดือน', baht(r.mp)],
+            ['ยอดหนี้คงเหลือ', baht(c.bal)],
+            ['ค่างวดต่อเดือน', baht(c.pay)],
             ['สัญญาคงเหลือ', esc(FH.num(s.f.remain)) + ' ปี'],
-            ['อัตราลอยตัว (MRR) หากไม่ปรับ', pct(r.mrr)],
-            ['อัตรา Retention ที่ได้รับเสนอ', pct(r.ret) + ' เฉลี่ย 3 ปี'],
-            ['ปีที่ 4–6', r.retAfterMode === 'float' ? 'ลอยตัว ' + pct(r.retAfter) : r.retSame ? 'ขอ Retention ซ้ำ (อัตราเดิม)' : 'ขอ Retention ซ้ำ ' + pct(r.retAfter)]
+            ['อัตราลอยตัว (MRR) หากไม่ปรับ', pct(c.mrr)],
+            ['อัตรา Retention ที่ได้รับเสนอ', pct(ret.r3) + ' เฉลี่ย 3 ปี'],
+            ['ปีที่ 4–6', retAfterText],
+            c.top ? ['ขอกู้เพิ่ม', baht(c.top)] : null
           ])}
         </section>
         <section class="rp-target">
           <div class="rp-target__label">อัตราดอกเบี้ยเป้าหมาย<br>(Target Retention Rate)</div>
           <div class="rp-target__val">${esc(tg.value)}</div>
-          <div class="rp-target__note">${r.target === null ? esc(tg.note) : `เฉลี่ย 3 ปีแรก · มุมมอง ${h} ปี · ที่อัตรานี้ การอยู่กับ ${bs} ต่อ คุ้มเท่ากับการย้ายไป ${ns} หลังหักค่าใช้จ่ายการย้าย ${baht(r.costs)}`}</div>
+          <div class="rp-target__note">${n.target === null ? esc(tg.note) : `${ret.retSame && h > 3 ? 'อัตราตลอด ' + h + ' ปี' : 'เฉลี่ย 3 ปีแรก'} · มุมมอง ${h} ปี · ที่อัตรานี้ การอยู่กับ ${bs} ต่อ คุ้มเท่ากับการย้ายไป ${ns} หลังหักค่าใช้จ่ายการย้าย ${baht(n.costs)}`}</div>
         </section>
       </div>
 
       <section class="rp-section">
-        <h2>เปรียบเทียบ 3 ทางเลือกในระยะ ${h} ปี <small>(ค่างวดเท่าเดิม ${baht(r.mp)}/เดือน)</small></h2>
+        <h2>เปรียบเทียบในระยะ ${h} ปี <small>(ค่างวดเท่าเดิม ${baht(c.pay)}/เดือน${c.top ? ' · รวมกู้เพิ่ม ' + baht(c.top) : ''})</small></h2>
         <table class="rp-table">
-          <thead><tr><th scope="col">รายการ</th>${cols.map(([k, l]) => `<th scope="col"${best(k)}>${l}${k === r.best ? '<span class="rp-best">คุ้มที่สุด</span>' : ''}</th>`).join('')}</tr></thead>
+          <thead><tr><th scope="col">รายการ</th>${cols.map(x => `<th scope="col"${cls(x.k)}>${x.head}${x.k === bestK ? '<span class="rp-best">คุ้มที่สุด</span>' : ''}</th>`).join('')}</tr></thead>
           <tbody>
-            ${row('อัตราดอกเบี้ย', x => esc(x.rateLabel))}
+            ${row('อัตราดอกเบี้ย', x => x.rate)}
             ${row('ดอกเบี้ยรวม', x => baht(x.interest))}
-            ${row('ค่าใช้จ่ายการย้าย', x => x.cost ? baht(x.cost) : '฿0')}
-            ${row('เงินต้นคงเหลือ สิ้นปีที่ ' + h, x => baht(x.b))}
-            ${row('ประหยัดสุทธิเทียบลอยตัว', x => x.k === 'mrr' ? '—' : `<b class="${x.save > 0 ? 'pos' : 'neg'}">${FH.signedBaht(x.save)}</b>`)}
+            ${row('ค่าใช้จ่าย (ค่าธรรมเนียม MRTA ฯลฯ)', x => x.cost ? baht(x.cost) : '฿0')}
+            ${anyRefund ? row('เงินคืน MRTA', x => x.refund ? '−' + baht(x.refund) : '—') : ''}
+            ${row('ต้นทุนรวม', x => `<b>${baht(x.total)}</b>`)}
+            ${row('เงินต้นคงเหลือ สิ้นปีที่ ' + h, x => baht(x.end))}
           </tbody>
         </table>
       </section>
@@ -82,12 +119,9 @@
       <div class="rp-grid">
         <section class="rp-box">
           <h2>ค่าใช้จ่ายหากย้ายไป ${ns}</h2>
-          ${dl(r.costItems.map(c => [esc(c.label), c.waived ? 'ธนาคารออกให้ (' + baht(c.value) + ')' : baht(c.value)]).concat([
-            ['รวมค่าใช้จ่ายการย้าย', baht(r.costs), 'strong'],
-            ['จุดคุ้มทุนเทียบ Retention', esc(be.title), 'strong']
-          ]))}
-          <div class="rp-note">${esc(be.note)} · ${esc(FH.gapText(r).text)}</div>
-          <div class="rp-note rp-note--warn">🔒 ${esc(FH.lockText(r))}</div>
+          ${costRows.length > 9 ? dl(costRows).replace('class="rp-dl"', 'class="rp-dl rp-dl--tight"') : dl(costRows)}
+          <div class="rp-note">${esc(be.note)}</div>
+          <div class="rp-note rp-note--warn">🔒 ${esc(FH.lockText(n))}</div>
         </section>
         <section class="rp-box">
           <h2>ประเด็นที่ใช้เจรจา</h2>
@@ -200,10 +234,10 @@
 
   FH.ready(() => {
     FH.layout('');
-    if (type === 'retention') state = FH.mergeState(FH.REFI_DEFAULTS, hash.data);
+    if (type === 'retention') state = FH.readRefiState(hash.data);
     if (type === 'readiness') state = FH.mergeState(FH.BUY_DEFAULTS, hash.data);
     const page = type === 'retention' ? 'refinance.html' : 'buy.html';
-    if (state && hash.data) $('#editLink').href = FH.toolUrl(page, state);
+    if (state && hash.data) $('#editLink').href = type === 'retention' ? FH.toolUrl(page, FH.refiPayload(state.s, state.offers)) : FH.toolUrl(page, state);
     if (!state) $('#printBtn').disabled = true;
     $('#occField').hidden = type !== 'readiness';
     if (state && state.occupation) $('#rpOcc').value = state.occupation;

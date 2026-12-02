@@ -4,6 +4,7 @@
   const { $, baht, pct, esc, setText } = FH;
   const s = FH.mergeState(FH.REFI_DEFAULTS, FH.readHash().data);
   s.horizon = '6';
+  if (s.mrtaMode === 'estimate') s.f.mrta = ''; // blank MRTA amount = estimate from gender/age
 
   const MAX_OFFERS = 7;
   // anonymised market survey (years 1–5, year 6 = MRR)

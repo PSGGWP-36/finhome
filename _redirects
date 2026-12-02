@@ -1,0 +1,4 @@
+# Cloudflare Workers static-assets redirects
+# the offer-condition comparison was merged into the Refinance vs Retention page (2026-12-01)
+/refinance-compare /refinance 301
+/refinance-compare.html /refinance 301
